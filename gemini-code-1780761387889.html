@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wishcart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/둥근모/둥근모.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --main-blue: #4A6999;
+            --sub-blue: #7A92B5;
+            --bg-color: #F8FAFC;
+        }
+
+        body {
+            /* 👾 모든 글자를 8비트/16비트 느낌의 픽셀 폰트로 통일 */
+            font-family: 'DungGeunMo', sans-serif;
+            background-color: #FFFFFF;
+            color: #334155;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .title-logo {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--main-blue);
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--sub-blue);
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        /* 입력 폼 스타일 */
+        .form-box {
+            background: #F1F5F9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-sizing: border-box;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--main-blue);
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            font-family: 'DungGeunMo', sans-serif;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 15px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--main-blue);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: background 0.2s;
+            font-family: 'DungGeunMo', sans-serif;
+        }
+
+        button:hover {
+            background-color: #3b557a;
+        }
+
+        /* 📸 레시피파이 스타일: 리얼 구김 종이 베이스 래퍼 */
+        .receipt-container {
+            padding: 10px;
+            background-color: #E2E8F0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-wrapper {
+            background-image: url('https://images.unsplash.com/photo-1586075010923-2dd4570fb338?q=80&w=600&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-color: #f3f0e8;
+            border: 1px solid #D1D5DB;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* 글자와 레이아웃을 종이 질감 위로 자연스럽게 얹기 위한 내부 상자 */
+        .receipt-inner {
+            padding: 40px 25px;
+            /* 배경 이미지와 부드럽게 곱하기(Multiply) 연산 처리 */
+            mix-blend-mode: multiply; 
+        }
+
+        /* [요청 반영] 영수증 최상단 타이틀 wishcart로만 변경 */
+        .receipt-logo {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: #27374D;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .receipt-subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #526D82;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            color: #27374D;
+        }
+
+        .receipt-table th {
+            border-bottom: 1px dashed #9DB2BF;
+            color: #27374D;
+            padding: 8px 0;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .receipt-table td {
+            padding: 10px 0;
+            border-bottom: 1px dashed #D1D5DB;
+            vertical-align: top;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .total-section {
+            margin-top: 25px;
+            border-top: 2px dashed #9DB2BF;
+            padding-top: 15px;
+            font-size: 15px;
+            color: #27374D;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .total-price {
+            font-weight: bold;
+        }
+
+        .heart-total {
+            font-weight: bold;
+            color: #E11D48;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            font-size: 12px;
+            color: #526D82;
+            margin-top: 40px;
+            line-height: 1.6;
+            border-top: 1px solid #CBD5E1;
+            padding-top: 15px;
+            font-style: italic;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-save {
+            background-color: #10B981;
+        }
+        .btn-save:hover {
+            background-color: #059669;
+        }
+        .btn-secondary {
+            background-color: #64748B;
+        }
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1 class="title-logo">wishcart</h1>
+        <div class="subtitle">
+            reading / books, studies &nbsp;&nbsp;•&nbsp;&nbsp; viewing / movies, videos<br>
+            listening / podcasts, music &nbsp;&nbsp;•&nbsp;&nbsp; writing / wishes, moments, ideas<br>
+            shopping / food, clothes, stationery, devices
+        </div>
+    </div>
+
+    <div class="form-box">
+        <div class="form-row">
+            <div class="form-group" style="flex: 1.2;">
+                <label>해당 월 선택</label>
+                <select id="month-select" onchange="updateMonthDisplay()">
+                    <option value="1">1월</option> <option value="2">2월</option>
+                    <option value="3">3월</option> <option value="4">4월</option>
+                    <option value="5">5월</option> <option value="6">6월</option>
+                    <option value="7">7월</option> <option value="8">8월</option>
+                    <option value="9">9월</option> <option value="10">10월</option>
+                    <option value="11">11월</option> <option value="12">12월</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>카테고리</label>
+                <select id="category">
+                    <option value="read">read</option>
+                    <option value="watch">watch</option>
+                    <option value="listen">listen</option>
+                    <option value="write">write</option>
+                    <option value="shopping">shopping</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 0.8;">
+                <label>날짜 (일)</label>
+                <input type="number" id="day" min="1" max="31">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" style="flex: 2;">
+                <label>내용</label>
+                <input type="text" id="content" placeholder="예: 00도서관, 연금술사">
+            </div>
+            <div class="form-group" style="flex: 1.5;">
+                <label>상세내용 (금액 또는 정보)</label>
+                <input type="text" id="detail" placeholder="예: 15,000원, 완독함">
+            </div>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="isHeart">
+            <label for="isHeart" style="margin: 0; cursor: pointer;">내 취향 완벽 저격! (💖 표시)</label>
+        </div>
+
+        <button onclick="addItem()">카트에 담기 🛒</button>
+    </div>
+
+    <div class="receipt-container">
+        <div class="receipt-wrapper" id="receipt-area">
+            <div class="receipt-inner">
+                <div class="receipt-logo">wishcart</div>
+                <div class="receipt-subtitle">=== <span id="receipt-month-text">6</span>월의 소중한 취향 정산서 ===</div>
+                
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">일자</th>
+                            <th style="width: 20%;">분류</th>
+                            <th style="width: 50%;">내용 (상세내용)</th>
+                            <th style="width: 15%; text-align: right;">취향</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receipt-body">
+                        </tbody>
+                </table>
+
+                <div class="total-section">
+                    <div class="total-row">
+                        <span>이번 달 수집 품목 수:</span>
+                        <span class="total-price" id="total-count">0개</span>
+                    </div>
+                    <div class="total-row">
+                        <span>찾아낸 내 취향 파편:</span>
+                        <span class="heart-total" id="total-hearts">0 개 💖</span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    "We wish for your dreams to come true,<br>
+                    and we want you to be happy throughout the process."
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn-secondary" onclick="clearCart()">영수증 초기화</button>
+        <button class="btn-save" onclick="saveReceiptImage()">📸 영수증 사진으로 저장</button>
+    </div>
+</div>
+
+<script>
+    // 현재 날짜 기준으로 초기 달 세팅
+    const today = new Date();
+    const currentMonth = today.getMonth() + 1;
+    document.getElementById('month-select').value = currentMonth;
+    document.getElementById('receipt-month-text').innerText = currentMonth;
+    document.getElementById('day').value = today.getDate();
+
+    let cartItems = [];
+
+    function updateMonthDisplay() {
+        const selectedMonth = document.getElementById('month-select').value;
+        document.getElementById('receipt-month-text').innerText = selectedMonth;
+    }
+
+    // 아이템 추가 및 자동 정렬 로직
+    function addItem() {
+        const category = document.getElementById('category').value;
+        const content = document.getElementById('content').value.trim();
+        const detail = document.getElementById('detail').value.trim();
+        const dayInput = document.getElementById('day').value;
+        const isHeart = document.getElementById('isHeart').checked;
+
+        if (!content) {
+            alert('내용을 입력해 주세요! 🥰');
+            return;
+        }
+
+        const dayNumber = dayInput ? parseInt(dayInput) : today.getDate();
+
+        const item = {
+            dayNum: dayNumber,
+            dayStr: dayNumber + '일',
+            category,
+            content,
+            detail: detail ? `(${detail})` : '',
+            heart: isHeart ? '💖' : ''
+        };
+
+        cartItems.push(item);
+
+        // 자동 3단계 정렬 (일자 -> 카테고리 -> 내용 가나다)
+        cartItems.sort((a, b) => {
+            if (a.dayNum !== b.dayNum) return a.dayNum - b.dayNum;
+            if (a.category !== b.category) return a.category.localeCompare(b.category);
+            return a.content.localeCompare(b.content, 'ko-KR');
+        });
+
+        renderReceipt();
+
+        // 필드 초기화
+        document.getElementById('content').value = '';
+        document.getElementById('detail').value = '';
+        document.getElementById('isHeart').checked = false;
+    }
+
+    function renderReceipt() {
+        const tbody = document.getElementById('receipt-body');
+        tbody.innerHTML = '';
+
+        let totalHearts = 0;
+
+        cartItems.forEach(item => {
+            const row = document.createElement('tr');
+            if (item.heart === '💖') totalHearts++;
+
+            row.innerHTML = `
+                <td style="color: #526D82;">${item.dayStr}</td>
+                <td style="font-weight: 500;">[${item.category}]</td>
+                <td><strong>${item.content}</strong> <span style="font-size:12px; color:#526D82;">${item.detail}</span></td>
+                <td class="text-right">${item.heart}</td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        document.getElementById('total-count').innerText = cartItems.length + '개';
+        document.getElementById('total-hearts').innerText = totalHearts + ' 개 💖';
+    }
+
+    function clearCart() {
+        if (confirm('이달의 영수증 기록을 초기화할까요?')) {
+            cartItems = [];
+            renderReceipt();
+        }
+    }
+
+    // 📸 언스플래시 종이 질감이 깨지지 않고 크로스오리진 에러 없이 렌더링되도록 캡처 연동
+    function saveReceiptImage() {
+        if (cartItems.length === 0) {
+            alert('영수증에 담긴 항목이 없어서 저장할 수 없어요! 🛒');
+            return;
+        }
+
+        const target = document.getElementById('receipt-area');
+        const selectedMonth = document.getElementById('month-select').value;
+        const saveBtn = document.querySelector('.btn-save');
+        
+        saveBtn.innerText = "종이 영수증 인쇄 중... ⏳";
+
+        // 외부 이미지를 완벽하게 다운로드 보존하기 위해 useCORS 옵션 및 임베딩 최적화 활성화
+        html2canvas(target, {
+            scale: 2, 
+            logging: false,
+            useCORS: true,
+            allowTaint: false
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = `wishcart_receipt_${selectedMonth}월.png`;
+            link.click();
+            
+            saveBtn.innerText = "📸 영수증 사진으로 저장";
+        }).catch(err => {
+            console.error(err);
+            alert('이미지 저장 중 오류가 발생했습니다.');
+            saveBtn.innerText = "📸 영수증 사진으로 저장";
+        });
+    }
+</script>
+
+</body>
+</html>
